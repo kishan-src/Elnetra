@@ -1,0 +1,211 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private profile document for an authenticated Maison Vell client.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the user."
+        },
+        "displayName": {
+          "type": "string",
+          "maxLength": 120,
+          "description": "Display name from Google Sign-in."
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 200,
+          "description": "Verified email address."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of the last profile sync."
+        }
+      },
+      "required": ["uid", "displayName", "email", "updatedAt"]
+    },
+    "SavedPiece": {
+      "title": "SavedPiece",
+      "description": "A runway piece saved to the user's wishlist.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "itemIndex": {
+          "type": "integer",
+          "description": "Zero-based index in the 12-item runway catalog (0-11)."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Piece display name."
+        },
+        "price": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Formatted price string."
+        },
+        "lookNumber": {
+          "type": "integer",
+          "description": "Associated runway look number (15-20)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when saved."
+        }
+      },
+      "required": ["ownerId", "itemIndex", "name", "price", "lookNumber", "createdAt"]
+    },
+    "CartEntry": {
+      "title": "CartEntry",
+      "description": "A runway piece added to the user's shopping bag.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "itemIndex": {
+          "type": "integer",
+          "description": "Zero-based index in the 12-item runway catalog (0-11)."
+        },
+        "name": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Piece display name."
+        },
+        "price": {
+          "type": "string",
+          "maxLength": 30,
+          "description": "Formatted price string."
+        },
+        "quantity": {
+          "type": "integer",
+          "description": "Item quantity (1-50)."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when first added."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when quantity last changed."
+        }
+      },
+      "required": ["ownerId", "itemIndex", "name", "price", "quantity", "createdAt", "updatedAt"]
+    },
+    "StudioCreation": {
+      "title": "StudioCreation",
+      "description": "Metadata log for a creative studio generation (image, video, or runway soundtrack).",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "kind": {
+          "type": "string",
+          "enum": ["image", "video", "music", "note"],
+          "maxLength": 20,
+          "description": "Type of creative output."
+        },
+        "prompt": {
+          "type": "string",
+          "maxLength": 1000,
+          "description": "User prompt submitted to the studio."
+        },
+        "model": {
+          "type": "string",
+          "maxLength": 80,
+          "description": "Model identifier used."
+        },
+        "resultText": {
+          "type": "string",
+          "maxLength": 4000,
+          "description": "Summary, lyrics, or metadata text returned."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        }
+      },
+      "required": ["ownerId", "kind", "prompt", "model", "resultText", "createdAt"]
+    },
+    "StylistMessage": {
+      "title": "StylistMessage",
+      "description": "Conversation entry for the Maison Vell stylist consultation.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Firebase Auth UID of the owner."
+        },
+        "role": {
+          "type": "string",
+          "enum": ["user", "assistant"],
+          "maxLength": 20,
+          "description": "Message author role."
+        },
+        "mode": {
+          "type": "string",
+          "enum": ["fast", "deep"],
+          "maxLength": 20,
+          "description": "Response mode used."
+        },
+        "text": {
+          "type": "string",
+          "maxLength": 6000,
+          "description": "Message body."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when recorded."
+        }
+      },
+      "required": ["ownerId", "role", "mode", "text", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile containing verified Google email and display name."
+    },
+    "/users/{userId}/saved/{itemKey}": {
+      "schema": { "$ref": "#/entities/SavedPiece" },
+      "description": "User-owned saved runway pieces."
+    },
+    "/users/{userId}/cart/{itemKey}": {
+      "schema": { "$ref": "#/entities/CartEntry" },
+      "description": "User-owned shopping cart entries."
+    },
+    "/users/{userId}/creations/{creationId}": {
+      "schema": { "$ref": "#/entities/StudioCreation" },
+      "description": "User-owned creative studio metadata logs."
+    },
+    "/users/{userId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/StylistMessage" },
+      "description": "User-owned stylist conversation history."
+    }
+  }
+}
